@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Marketing Thinking — услуги</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+      /* ============================================================
+     ТЕМА. Цвета подстраиваются под тему Telegram пользователя,
+     значения после запятой — запасные (тёмная тема по умолчанию).
+     ============================================================ */
+      :root {
+        --bg: var(--tg-theme-bg-color, #0f1115);
+        --card: var(--tg-theme-secondary-bg-color, #171a21);
+        --text: var(--tg-theme-text-color, #e8eaf0);
+        --muted: var(--tg-theme-hint-color, #8b93a7);
+        --accent: #7c6cff; /* фирменный фиолетовый */
+        --accent-soft: rgba(124, 108, 255, 0.14);
+        --price: #2fd180; /* цвет цен */
+        --line: rgba(139, 147, 167, 0.18);
+        --radius: 16px;
+        --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        padding: 20px 16px 110px;
+        max-width: 560px;
+        margin: 0 auto;
+      }
+
+      /* ---------- Шапка ---------- */
+      .hero {
+        padding: 8px 0 26px;
+      }
+      .hero-badge {
+        font: 12px/1 var(--mono);
+        color: var(--accent);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+      }
+      .hero h1 {
+        font-size: 27px;
+        line-height: 1.2;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        margin-bottom: 10px;
+      }
+      .hero h1 em {
+        font-style: normal;
+        color: var(--accent);
+      }
+      .hero p {
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      /* печатающаяся строка-подпись */
+      .typed {
+        font: 13px var(--mono);
+        color: var(--muted);
+        margin-top: 16px;
+        min-height: 20px;
+      }
+      .typed::after {
+        content: '▌';
+        color: var(--accent);
+        animation: blink 1s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .typed::after {
+          animation: none;
+        }
+      }
+
+      /* ---------- Заголовки секций в стиле промта ---------- */
+      .section-label {
+        font: 13px var(--mono);
+        color: var(--muted);
+        letter-spacing: 0.05em;
+        margin: 30px 0 14px;
+      }
+      .section-label b {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      /* ---------- Карточки услуг ---------- */
+      .service {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 16px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: border-color 0.2s;
+      }
+      .service.open,
+      .service:active {
+        border-color: var(--accent);
+      }
+      .service-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .service-name {
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .service-tag {
+        display: inline-block;
+        font: 11px var(--mono);
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-radius: 6px;
+        padding: 3px 7px;
+        margin-bottom: 8px;
+      }
+      .service-price {
+        font: 700 15px var(--mono);
+        color: var(--price);
+        white-space: nowrap;
+      }
+      .service-desc {
+        color: var(--muted);
+        font-size: 14px;
+        margin-top: 6px;
+      }
+
+      .service-details {
+        display: none;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px dashed var(--line);
+      }
+      .service.open .service-details {
+        display: block;
+      }
+      .service-details li {
+        list-style: none;
+        font-size: 14px;
+        color: var(--text);
+        padding-left: 22px;
+        position: relative;
+        margin-bottom: 8px;
+      }
+      .service-details li::before {
+        content: '>';
+        position: absolute;
+        left: 0;
+        color: var(--accent);
+        font-family: var(--mono);
+      }
+      .service-meta {
+        font: 12px var(--mono);
+        color: var(--muted);
+        margin-top: 10px;
+      }
+
+      .pick-btn {
+        display: block;
+        width: 100%;
+        margin-top: 14px;
+        padding: 12px;
+        border: none;
+        border-radius: 12px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font: 600 14px inherit;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .service.selected .pick-btn {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      /* ---------- Лид-магниты ---------- */
+      .magnet {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: border-color 0.2s;
+      }
+      .magnet:active {
+        border-color: var(--price);
+      }
+      .magnet-icon {
+        font-size: 22px;
+      }
+      .magnet-name {
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .magnet-sub {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .magnet-free {
+        margin-left: auto;
+        font: 700 11px var(--mono);
+        color: var(--price);
+        border: 1px solid var(--price);
+        border-radius: 6px;
+        padding: 3px 7px;
+        white-space: nowrap;
+      }
+
+      /* ---------- Как работаем ---------- */
+      .steps {
+        counter-reset: step;
+      }
+      .step {
+        display: flex;
+        gap: 14px;
+        padding: 12px 0;
+        border-bottom: 1px dashed var(--line);
+      }
+      .step:last-child {
+        border-bottom: none;
+      }
+      .step-num {
+        font: 700 14px var(--mono);
+        color: var(--accent);
+        min-width: 28px;
+      }
+      .step-body b {
+        display: block;
+        font-size: 15px;
+        margin-bottom: 2px;
+      }
+      .step-body span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      /* ---------- Футер ---------- */
+      .foot {
+        margin-top: 34px;
+        text-align: center;
+        color: var(--muted);
+        font: 12px var(--mono);
+      }
+      .foot a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      /* фиксированная кнопка-CTA (запасная, если MainButton Telegram недоступна) */
+      #fallbackCta {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        max-width: 528px;
+        margin: 0 auto;
+        padding: 15px;
+        border: none;
+        border-radius: 14px;
+        background: var(--accent);
+        color: #fff;
+        font:
+          700 16px -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        cursor: pointer;
+        display: none;
+        box-shadow: 0 6px 24px rgba(124, 108, 255, 0.35);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================= ШАПКА ================= -->
+    <header class="hero">
+      <div class="hero-badge">AI × маркетинг × продажи</div>
+      <h1>Внедряю <em>AI-маркетинг</em>, который приводит клиентов</h1>
+      <p>
+        Помогаю бизнесу и экспертам выстроить маркетинг и продажи с помощью
+        нейросетей — быстрее, дешевле и с измеримым результатом.
+      </p>
+      <div class="typed" id="typed"></div>
+    </header>
+
+    <!-- ================= УСЛУГИ ================= -->
+    <div class="section-label">
+      <b>&gt;</b> услуги и цены
+      <span style="opacity: 0.5">// нажмите на карточку</span>
+    </div>
+    <div id="services"></div>
+
+    <!-- ================= БЕСПЛАТНОЕ ================= -->
+    <div class="section-label"><b>&gt;</b> бесплатные материалы</div>
+    <div id="magnets"></div>
+
+    <!-- ================= КАК РАБОТАЕМ ================= -->
+    <div class="section-label"><b>&gt;</b> как проходит работа</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <b>Знакомство — 15 минут</b
+          ><span
+            >Бесплатный созвон или переписка: разбираем задачу и понимаем, чем я
+            могу помочь.</span
+          >
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <b>План и смета</b
+          ><span
+            >Фиксируем цели, сроки, стоимость. Никаких скрытых платежей.</span
+          >
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <b>Работа и отчёт</b
+          ><span
+            >Делаю, показываю цифры до/после, передаю все материалы и промты
+            вам.</span
+          >
+        </div>
+      </div>
+    </div>
+
+    <footer class="foot">
+      Канал: <a href="#" id="channelLink">@thinkingmarketing</a> · Отвечаю в
+      течение дня
+    </footer>
+
+    <button id="fallbackCta">Обсудить задачу</button>
+
+    <script>
+      /* ==========================================================================
+   НАСТРОЙКИ — редактируйте только этот блок.
+   Здесь ваши контакты, услуги и лид-магниты.
+   ========================================================================== */
+      const CONFIG = {
+        // Ваш username в Telegram (куда придёт клиент по кнопке «Обсудить задачу»)
+        ownerUsername: 'grekoslav',
+
+        // Ссылка на канал
+        channel: 'https://t.me/thinkingmarketing',
+
+        // Печатающаяся строка под заголовком
+        typedText: 'prompt: AI-маркетинг, который приводит клиентов',
+
+        // ---------- УСЛУГИ ----------
+        services: [
+          {
+            tag: 'старт · трипваер',
+            name: 'Экспресс-аудит маркетинга',
+            price: '5 000 ₽',
+            desc: 'Разбор вашего сайта, воронки или рекламы за 48 часов.',
+            details: [
+              'Видеоразбор на 20–30 минут',
+              'Список из 8–10 конкретных проблем и точек роста',
+              'Приоритеты: что чинить первым',
+              'План внедрения AI там, где это даст эффект',
+            ],
+            meta: 'срок: 2 дня · формат: видео + документ',
+          },
+          {
+            tag: 'консультация',
+            name: 'Стратегическая сессия 1:1',
+            price: '10 000 ₽',
+            desc: '90 минут со мной: разбираем ваш маркетинг и собираем план действий.',
+            details: [
+              'Разбор текущей ситуации и цифр',
+              'Стратегия продвижения на 3 месяца',
+              'Подбор рекламных и AI-инструментов под ваши задачи',
+              'Запись созвона и резюме с планом',
+            ],
+            meta: 'срок: слот в течение недели · формат: онлайн',
+          },
+          {
+            tag: 'внедрение',
+            name: 'Новый маркетинг с нейросетями и цифрами на выходе',
+            price: 'от 45 000 ₽',
+            desc: 'Настраиваю систему маркетинга с AI, которая приводит клиентов и измеряет результат.',
+            details: [
+              'Аудит и стратегия продвижения',
+              'Библиотека промтов под ваш голос бренда',
+              'Обучение вас или сотрудника (2 сессии)',
+              'Месяц поддержки после запуска',
+            ],
+            meta: 'срок: 3–4 недели · формат: проект',
+          },
+          {
+            tag: 'сопровождение',
+            name: 'Маркетинг на аутсорсе',
+            price: 'от 60 000 ₽/мес',
+            desc: 'Беру ваш маркетинг на себя: реклама, контент, воронка, аналитика, отчёты.',
+            details: [
+              'Ведение рекламных каналов и контента',
+              'Лидген: создание и тестирование офферов, оптимизация трафика',
+              'Воронка: лид-магниты, прогревы, офферы',
+              'Ежемесячный отчёт с цифрами',
+              'Связь со мной без посредников',
+            ],
+            meta: 'срок: от 3 месяцев · мест в месяц: 1',
+          },
+        ],
+
+        // ---------- ЛИД-МАГНИТЫ ----------
+        // link: ссылка на пост в канале, файл или страницу с материалом
+        magnets: [
+          {
+            icon: '⚡',
+            name: '50 промтов для маркетолога',
+            sub: 'Готовые запросы: контент, аналитика, офферы',
+            link: 'https://t.me/thinkingmarketing',
+          },
+          {
+            icon: '🗂',
+            name: 'Шаблон контент-плана на месяц',
+            sub: 'Таблица + инструкция, как заполнить за час',
+            link: 'https://t.me/thinkingmarketing',
+          },
+          {
+            icon: '🔍',
+            name: 'Чек-лист аудита воронки',
+            sub: '27 пунктов — проверьте себя сами',
+            link: 'https://t.me/thinkingmarketing',
+          },
+        ],
+      };
+
+      /* ==========================================================================
+   ЛОГИКА ПРИЛОЖЕНИЯ — ниже можно ничего не менять.
+   ========================================================================== */
+      const tg = window.Telegram?.WebApp;
+      let selectedService = null;
+
+      // --- инициализация Telegram ---
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        tg.MainButton.setParams({ text: 'Обсудить задачу', is_visible: true });
+        tg.MainButton.onClick(openChat);
+      } else {
+        // запуск вне Telegram (для проверки в браузере)
+        document.getElementById('fallbackCta').style.display = 'block';
+        document.getElementById('fallbackCta').onclick = openChat;
+      }
+
+      function openChat() {
+        const base = 'https://t.me/' + CONFIG.ownerUsername;
+        if (tg) {
+          if (selectedService && tg.HapticFeedback)
+            tg.HapticFeedback.impactOccurred('medium');
+          tg.openTelegramLink(base);
+        } else {
+          window.open(base, '_blank');
+        }
+      }
+
+      // --- печатающаяся строка ---
+      (function typeIt() {
+        const el = document.getElementById('typed');
+        const text = CONFIG.typedText;
+        const reduced = window.matchMedia(
+          '(prefers-reduced-motion: reduce)',
+        ).matches;
+        if (reduced) {
+          el.textContent = text;
+          return;
+        }
+        let i = 0;
+        (function step() {
+          el.textContent = text.slice(0, i++);
+          if (i <= text.length) setTimeout(step, 45);
+        })();
+      })();
+
+      // --- рендер услуг ---
+      const servicesEl = document.getElementById('services');
+      CONFIG.services.forEach((s, idx) => {
+        const card = document.createElement('div');
+        card.className = 'service';
+        card.innerHTML = `
+    <div class="service-tag">${s.tag}</div>
+    <div class="service-top">
+      <div class="service-name">${s.name}</div>
+      <div class="service-price">${s.price}</div>
+    </div>
+    <div class="service-desc">${s.desc}</div>
+    <div class="service-details">
+      <ul>${s.details.map((d) => `<li>${d}</li>`).join('')}</ul>
+      <div class="service-meta">${s.meta}</div>
+      <button class="pick-btn">Выбрать эту услугу</button>
+    </div>`;
+
+        card.addEventListener('click', (e) => {
+          if (e.target.classList.contains('pick-btn')) return;
+          const wasOpen = card.classList.contains('open');
+          document
+            .querySelectorAll('.service')
+            .forEach((c) => c.classList.remove('open'));
+          if (!wasOpen) card.classList.add('open');
+          if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
+        });
+
+        card.querySelector('.pick-btn').addEventListener('click', () => {
+          document
+            .querySelectorAll('.service')
+            .forEach((c) => c.classList.remove('selected'));
+          card.classList.add('selected');
+          selectedService = s.name;
+          const btnText =
+            'Обсудить: ' +
+            (s.name.length > 22 ? s.name.slice(0, 22) + '…' : s.name);
+          if (tg) tg.MainButton.setParams({ text: btnText });
+          else document.getElementById('fallbackCta').textContent = btnText;
+        });
+
+        servicesEl.appendChild(card);
+      });
+
+      // --- рендер лид-магнитов ---
+      const magnetsEl = document.getElementById('magnets');
+      CONFIG.magnets.forEach((m) => {
+        const row = document.createElement('div');
+        row.className = 'magnet';
+        row.innerHTML = `
+    <div class="magnet-icon">${m.icon}</div>
+    <div>
+      <div class="magnet-name">${m.name}</div>
+      <div class="magnet-sub">${m.sub}</div>
+    </div>
+    <div class="magnet-free">FREE</div>`;
+        row.addEventListener('click', () => {
+          if (tg) tg.openTelegramLink(m.link);
+          else window.open(m.link, '_blank');
+        });
+        magnetsEl.appendChild(row);
+      });
+
+      // --- ссылка на канал ---
+      document.getElementById('channelLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        if (tg) tg.openTelegramLink(CONFIG.channel);
+        else window.open(CONFIG.channel, '_blank');
+      });
+    </script>
+  </body>
+</html>
